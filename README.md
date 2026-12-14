@@ -19,17 +19,17 @@ Oder stattdessen mit venv
 --------------------------------------------------------------------------------
 - Chess Competition. Participate for a chance to earn bonus points for the exam
 
--We recommend using an IDE (like Pycharm) for working on this assignment.
+- We recommend using an IDE (like Pycharm) for working on this assignment.
 
--IMPORTANT: Please make sure you use python 3.11 for this assignment.
+- IMPORTANT: Please make sure you use python 3.11 for this assignment.
 
--First, you need to install the python packages pygame and tkinter by executing the following command in a terminal:
+- First, you need to install the python packages pygame and tkinter by executing the following command in a terminal:
   § cd [path/to/projectfolder] (e.g. cd C:/user/downloads/chess)
   § py -m venv .venv
   § .venv\Scripts\activate
   § pip install --upgrade pip pygame tk
 
--The above is sufficient to run the game on the python native engine.
+- The above is sufficient to run the game on the python native engine.
   We also provide an optimized engine that runs ~20x faster, but requires some additional steps:
 
   Windows & MacOS:
@@ -50,7 +50,7 @@ Oder stattdessen mit venv
      § python -c "import ChessEngine; print('native engine:', ChessEngine.NATIVE)"
      should return "native engine: True"
 
--The game gui can be started by running the script 'ChessMain.py' in the following way:
+- The game gui can be started by running the script 'ChessMain.py' in the following way:
 
   § python3 ChessMain.py --agent1 [*] --agent2 [*] --verbose --time_control_human [how many seconds human player gets per move] --time_control_ai [how many seconds AI player gets per move] --use_gui
   
@@ -59,24 +59,24 @@ Oder stattdessen mit venv
   'student_agents/template2.py'. By entering 'Human' you act as the agent and can play yourself (if the gui is activated).
   WINDOWS USERS: Here you need to use one of the fixed arguments, it does not work to use the file path.
 
--By choosing in between 1 and 2 in 'Settings.json' you can choose whichever board you like.
+- By choosing in between 1 and 2 in 'Settings.json' you can choose whichever board you like.
 
--Please note that for the evaluation, --time_control_ai=20 will be used (pending further
+- Please note that for the evaluation, --time_control_ai=20 will be used (pending further
   tests, a higher value may instead be used to account for the server running 
   the games being slightly slower, however your agent should be prepared for being 
   given less time than expected by registering preliminary moves)
 
--If your agent is still running after the time limit has passed, your agent will
+- If your agent is still running after the time limit has passed, your agent will
   lose unless you have registered a preliminary move with update_move. See the 
   template student_agents/template.py for details.
 
--WHEN YOU WANT TO RUN ChessMain.py with '--agentx Agent1' you need to keep the file name 'template.py'.
+- WHEN YOU WANT TO RUN ChessMain.py with '--agentx Agent1' you need to keep the file name 'template.py'.
 
--FOR THE SUBMISSION you must rename one of the template files in student_agents to the last name of both team members
+- FOR THE SUBMISSION you must rename one of the template files in student_agents to the last name of both team members
   (e.g. rahim_hildebrand.py} for Rahim and Hildebrand). Keep the class name as 'Agent'. Your agent's
   functionality should be similar to the class MrRandom in 'agents/random.py'.
 
--You are not allowed to modify any other file in the program, so please make sure your agent works with the base version of the
+- You are not allowed to modify any other file in the program, so please make sure your agent works with the base version of the
   game as distributed. Do not split your implementation across multiple files. You may submit only one agent.
   The only permitted programming language is Python.
   !!! THIS RULE HOLDS REGARDLESS OF ***ANY*** VERBAL AGREEMENTS - IF YOU ARE UNSURE, ASK IN THE FORUM !!!
@@ -86,31 +86,31 @@ Oder stattdessen mit venv
   Important: Please include some documentation for your agent as a separate pdf-document.
   Document which algorithm you are using, what the idea behind your heuristic/evaluation function is, etc.
 
--If you find any inefficiency in the code, e.g in ChessMain.py, ChessEngine.py,
+- If you find any inefficiency in the code, e.g in ChessMain.py, ChessEngine.py,
   (or worse, bugs) and you can suggest any improvement, please send an email to
   dominik.hildebrand@uni-tuebingen.de.
   !!! Mails sent after 18.12.2026 may not be processed before end of the competition. !!!
   
--You are allowed to use any basic package in python that helps in your implementation.
+- You are allowed to use any basic package in python that helps in your implementation.
   Basic includes anything included in python 3.11, numpy and what might be discussed in the forum.
   You can request additional packages, in this case please create a request using the Moodle forum.
   This is to ensure a fair competition, where everyone is aware of what packages can be used.
   When requesting a package, please make sure to include a reference to the libraries' documentation.
 
--Your agent must be single-threaded. A multi-threaded agent will not get any
+- Your agent must be single-threaded. A multi-threaded agent will not get any
   marks for the assignment and will be disqualified from the tournament. The scripts will run on CPU only.
 
--One agent is included in this framework to allow you to test your agent:
+- One agent is included in this framework to allow you to test your agent:
 
   - MrRandom: A very primitive agent that selects its moves randomly from the
     list of legal moves. Basically any agent should be able to beat this.
 
--Among other things, ChessEngine_py.py governs the chessboard layout and supports different chess variants.
+- Among other things, ChessEngine_py.py governs the chessboard layout and supports different chess variants.
   Feel free to explore them if you like, but remember to switch back to the variant of the competition.
   It also contains a few chess puzzles that a decent agent should be able to solve. They are provided so that you can
   quickly test your agent and will not influence evaluation in any form.
 
--AI Usage: Generally, the use of paid AI models (e.g. 'Pro plans') is disallowed for this tournament.
+- AI Usage: Generally, the use of paid AI models (e.g. 'Pro plans') is disallowed for this tournament.
   Briefly disclose any AI usage in your agent's documentation (the accompanying pdf-document), especially which models
   and/or model provider you have used and for what reason.
 
