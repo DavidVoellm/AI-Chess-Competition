@@ -1,10 +1,11 @@
 [project]
 name = "chess"
 version = "0.1.0"
-description = "Add your description here"
+description = "AI WiSe26/27 Chess Agent Project"
 readme = "README.md"
 authors = [
-    { name = "David Völlm", email = "david@voellm-online.de" }
+    { name = "David Völlm"}
+    { name = "Benjamin Schatz"}
 ]
 requires-python = ">=3.11"
 dependencies = [
@@ -13,7 +14,6 @@ dependencies = [
 ]
 
 [project.scripts]
-chess = "chess:main"
 
 [build-system]
 requires = ["uv_build>=0.13.9,<0.14.0"]
