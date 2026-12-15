@@ -1,6 +1,9 @@
 # Additional by David:
+1. Install Git
+git clone https://github.com/DavidVoellm/AI-Chess-Competition.git
 
 ## Run project with uv
+Install uv
 
 uv run ChessMain.py --agent1 MrRandom --agent2 MrRandom --verbose --time_control_human 15 --time_control_ai 5 --use_gui
 

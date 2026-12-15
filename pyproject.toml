@@ -10,8 +10,18 @@ authors = [
 ]
 requires-python = ">=3.11"
 dependencies = [
-    "chessfast>=1.0",
+    "chessfast==1.0; sys_platform == 'win32'",
     "pygame>=2.6.1",
+]
+[tool.uv]
+environments = [
+    "sys_platform == 'linux'",
+    "sys_platform == 'win32'",
+    "sys_platform == 'darwin'",
+]
+[tool.uv.sources]
+chessfast = [
+    { path = "wheelhouse/chessfast-1.0-cp311-cp311-win_amd64.whl", marker = "sys_platform == 'win32'" },
 ]
 
 [project.scripts]
