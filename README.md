@@ -1,6 +1,6 @@
 # Additional by David:
 1. Install Git
-git clone https://github.com/DavidVoellm/AI-Chess-Competition.git
+`git clone https://github.com/DavidVoellm/AI-Chess-Competition.git`
 
 ## Run project with uv
 Install uv
