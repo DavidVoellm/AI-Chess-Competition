@@ -1,6 +1,7 @@
 # Additional by David:
 
 ## Run project with uv
+
 uv run ChessMain.py --agent1 MrRandom --agent2 MrRandom --verbose --time_control_human 15 --time_control_ai 5 --use_gui
 
 > `uv run ChessMain.py --agent1 [*] --agent2 [*] --verbose --time_control_human [seconds for human player per move] --time_control_ai [seconds for AI player per move] --use_gui`
@@ -10,7 +11,10 @@ uv run ChessMain.py --agent1 MrRandom --agent2 MrRandom --verbose --time_control
   'student_agents/template2.py'. By entering 'Human' you act as the agent and can play yourself (if the gui is activated).
   WINDOWS USERS: Here you need to use one of the fixed arguments, it does not work to use the file path.
 
-Oder stattdessen mit venv
+## To install uv
+`powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"`
+
+## Use built in venv instead
 
 `.\.venv\Scripts\activate`
 
