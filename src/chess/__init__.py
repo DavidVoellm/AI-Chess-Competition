@@ -1,2 +1,2 @@
-def main() -> None:
-    print("Hello from chess!")
+def main():
+    print("Chess agent, wrong file executed")

@@ -1,19 +1,30 @@
 [project]
 name = "chess"
 version = "0.1.0"
-description = "Add your description here"
+description = "AI WiSe26/27 Chess Agent Project"
 readme = "README.md"
 authors = [
-    { name = "David Völlm", email = "david@voellm-online.de" }
+    { name = "Benjamin"},
+    { name = "Michael"},
+    { name = "David"}
 ]
 requires-python = ">=3.11"
 dependencies = [
-    "chessfast>=1.0",
+    "chessfast==1.0; sys_platform == 'win32'",
     "pygame>=2.6.1",
+]
+[tool.uv]
+environments = [
+    "sys_platform == 'linux'",
+    "sys_platform == 'win32'",
+    "sys_platform == 'darwin'",
+]
+[tool.uv.sources]
+chessfast = [
+    { path = "wheelhouse/chessfast-1.0-cp311-cp311-win_amd64.whl", marker = "sys_platform == 'win32'" },
 ]
 
 [project.scripts]
-chess = "chess:main"
 
 [build-system]
 requires = ["uv_build>=0.13.9,<0.14.0"]
