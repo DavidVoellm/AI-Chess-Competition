@@ -79,7 +79,7 @@ IMAGES = {}
 def loadImages():
     """
     Initialize a global dictionary of images. This will be called exactly once in the main.
-    Returns
+    Returns ...
     -------
     None.
 
