@@ -1,6 +1,10 @@
 # Additional by David:
 1. Install Git
+
 `git clone https://github.com/DavidVoellm/AI-Chess-Competition.git`
+
+`cd AI-Chess-Competition`
+
 
 ## Run project with uv
 Install uv
@@ -14,12 +18,24 @@ uv run ChessMain.py --agent1 MrRandom --agent2 MrRandom --verbose --time_control
   'student_agents/template2.py'. By entering 'Human' you act as the agent and can play yourself (if the gui is activated).
   WINDOWS USERS: Here you need to use one of the fixed arguments, it does not work to use the file path.
 
-## To install uv
+  for example:
+
+  `uv run ChessMain.py --agent1 MrRandom --agent2 MrRandom --verbose --time_control_human 15 --time_control_ai 5 --use_gui`
+
+### To install uv
 `powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"`
 
 ## Use built in venv instead
 
-`.\.venv\Scripts\activate`
+`python3.11 -m venv .venv`
+
+`.venv\Scripts\activate`
+
+`pip install --upgrade pip`
+
+`pip install pygame tk`
+
+And then run the app:
 
 `py ChessMain.py --agent1 MrRandom --agent2 MrRandom --verbose --time_control_human 15 --time_control_ai 5 --use_gui`
 # Notes for Assignment 8 (Chess AI)
@@ -32,9 +48,10 @@ uv run ChessMain.py --agent1 MrRandom --agent2 MrRandom --verbose --time_control
 
 - First, you need to install the python packages pygame and tkinter by executing the following command in a terminal:
   § cd [path/to/projectfolder] (e.g. cd C:/user/downloads/chess)
-  § py -m venv .venv
+  § python3.11 -m venv .venv
   § .venv\Scripts\activate
-  § pip install --upgrade pip pygame tk
+  § pip install --upgrade pip
+  § pip install pygame tk
 
 - The above is sufficient to run the game on the python native engine.
   We also provide an optimized engine that runs ~20x faster, but requires some additional steps:
