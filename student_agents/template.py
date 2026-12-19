@@ -74,7 +74,30 @@ def alphabeta(gs, depth, alpha, beta, is_maximizing_player):
 
 class Agent:
     """
-
+    Player class
+    ---------------------------------------------------------------------------
+    # ToDo's:
+      - (dynamic) material value to be defined - example:
+        Pawn:   100
+        Knight: 320
+        Rook:   500
+        Queen:  900
+        King:   +inf (in endgame less, e.g. 2000)
+      - Piece-Square table to be used for evaluation of a piece's position
+        (changes in endgame --> 2 tables)
+      - score calculation:
+        sum(material + position)of white  -  sum(material + position)of black
+      - move ordering to improve pruning
+      - specialties:
+          - structure of pawns (no isolated pawns - probably not that important,
+            due to small board)
+          - mobility --> the number of legal / valid moves
+          - table storing already evaluated positions as hash values
+            (table entries consists of: search depth, best move of current game state,
+             flag (bound) telling whether the result was exact
+             or an upper or lower reached limit,
+             value / score of board situation resp. game state)
+          - quiescence search avoiding the "horizon-effect"
     """
     def __init__(self):
         self.move_queue = None
