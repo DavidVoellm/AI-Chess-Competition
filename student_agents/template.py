@@ -76,7 +76,7 @@ class Agent:
     """
     Player class
     ---------------------------------------------------------------------------
-    # ToDo's:
+    ToDo's:
       - (dynamic) material value to be defined - example:
         Pawn:   100
         Knight: 320
