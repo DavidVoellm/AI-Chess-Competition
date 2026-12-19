@@ -554,7 +554,6 @@ class GameState:
                 nr += dr
                 nc += dc
                 dist += 1
-
         return False
 
     def squareUnderAttack(self, r, c):

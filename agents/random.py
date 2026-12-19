@@ -1,6 +1,5 @@
 import random
 
-
 class MrRandom:
     def __init__(self):
         self.move_queue = None

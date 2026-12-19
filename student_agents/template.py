@@ -1,9 +1,57 @@
+
+import ChessEngine_py
 import random
+import math
+
+
+def evaluate_board(gs):
+    score = 111
+    return score
+
+def alphabeta(gs, depth, alpha, beta, is_maximizing_player):
+    validMoves = gs.getValidMoves()
+    if not validMoves:
+        if is_maximizing_player:
+            if gs.squareUnderAttack(gs.whiteKingLocation[0], gs.whiteKingLocation[1]):
+                return (-99999 - depth), None
+        else:
+            if gs.squareUnderAttack(gs.blackKingLocation[0], gs.blackKingLocation[1]):
+                return (99999 + depth), None
+    if depth == 0:
+        return evaluate_board(gs), None
+
+    if is_maximizing_player:
+        max_val = -math.inf
+        for move in validMoves:
+            gs.makeMove(move)
+            eval_score, _ = alphabeta(gs, depth - 1, alpha, beta, False)
+            gs.undoMove()
+            if eval_score > max_val:
+                max_val = eval_score
+                best_move = move
+            alpha = max(alpha, eval_score)
+            if beta <= alpha:
+                break  # Beta-Cutoff
+        return max_val, best_move
+    else:
+        min_val = math.inf
+        for move in validMoves:
+            gs.makeMove(move)
+            eval_score, _ = alphabeta(gs, depth - 1, alpha, beta, True)
+            gs.undoMove()
+            if eval_score < min_val:
+                min_val = eval_score
+                best_move = move
+            beta = min(beta, eval_score)
+            if beta <= alpha:
+                break  # Alpha-Cutoff
+        return min_val, best_move
 
 
 class Agent:
     def __init__(self):
         self.move_queue = None
+        self.currentDepth = 4
 
     def get_move(self):
         move = None
@@ -23,15 +71,21 @@ class Agent:
     def clear_queue(self, outer_queue):
         self.move_queue = outer_queue
 
+
     def findBestMove(self, gs):
         """
+        Finds the best move on the board for a given color.
         Parameters
         ----------
         gs : Gamestate
-            current state of the game
+             current state of the game
         Returns
         -------
         none
-
         """
-        # TODO
+        score      = None
+        best_move  = None
+
+        score, best_move = alphabeta(gs, self.currentDepth, -math.inf, math.inf, True)
+
+        self.update_move(best_move, score, self.currentDepth)
