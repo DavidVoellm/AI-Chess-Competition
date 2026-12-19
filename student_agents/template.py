@@ -5,10 +5,32 @@ import math
 
 
 def evaluate_board(gs):
-    score = 111
+    """
+    :param gs:  Game state
+    :returns:   evaluated score of board
+    ---------------------------------------------------------------------------
+    actions:
+    evaluate a score for the current positions of the pieces on the chess board
+    """
+    score = 111     # dummy value
     return score
 
 def alphabeta(gs, depth, alpha, beta, is_maximizing_player):
+    """
+    :param gs:      Game state
+    :param depth:   search depth
+    :param alpha:   to be maximized
+    :param beta:    to be minimized
+    :param is_maximizing_player:     player who wants to maximize his score
+    :returns: score, best_move or None
+    ---------------------------------------------------------------------------
+    actions:
+      - determines all valid moves first
+      - in case there are no valid moves, return None (reason:check- or stalemate)
+      - in case the search depth has been reached, the
+        the function returns the evaluated score
+      - minimax with alpha-beta pruning starts
+    """
     validMoves = gs.getValidMoves()
     if not validMoves:
         if is_maximizing_player:
@@ -78,10 +100,9 @@ class Agent:
         Parameters
         ----------
         gs : Gamestate
-             current state of the game
-        Returns
+             current state of the gameschon
         -------
-        none
+        Returns: none
         """
         score      = None
         best_move  = None
