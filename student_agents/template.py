@@ -33,15 +33,17 @@ def alphabeta(gs, depth, alpha, beta, is_maximizing_player):
     """
     validMoves = gs.getValidMoves()
     if not validMoves:
-        if is_maximizing_player:
-            if gs.squareUnderAttack(gs.whiteKingLocation[0], gs.whiteKingLocation[1]):
+        if gs.checkForPinsAndChecks():
+            if is_maximizing_player:
                 return (-99999 - depth), None
-        else:
-            if gs.squareUnderAttack(gs.blackKingLocation[0], gs.blackKingLocation[1]):
+            else:
                 return (99999 + depth), None
+        return 0, None                          # Stalemate
+
     if depth == 0:
         return evaluate_board(gs), None
 
+    best_move = None
     if is_maximizing_player:
         max_val = -math.inf
         for move in validMoves:
@@ -71,6 +73,9 @@ def alphabeta(gs, depth, alpha, beta, is_maximizing_player):
 
 
 class Agent:
+    """
+
+    """
     def __init__(self):
         self.move_queue = None
         self.currentDepth = 4
@@ -93,14 +98,12 @@ class Agent:
     def clear_queue(self, outer_queue):
         self.move_queue = outer_queue
 
-
     def findBestMove(self, gs):
         """
         Finds the best move on the board for a given color.
         Parameters
         ----------
-        gs : Gamestate
-             current state of the gameschon
+        gs : Game state
         -------
         Returns: none
         """
@@ -109,4 +112,5 @@ class Agent:
 
         score, best_move = alphabeta(gs, self.currentDepth, -math.inf, math.inf, True)
 
-        self.update_move(best_move, score, self.currentDepth)
+        if best_move != None:
+            self.update_move(best_move, score, self.currentDepth)
