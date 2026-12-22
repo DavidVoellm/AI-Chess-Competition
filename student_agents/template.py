@@ -1,8 +1,26 @@
 
-import ChessEngine_py
-import random
 import math
 
+_PIECES = ["wp", "wN", "wR", "wQ", "wK", "bp", "bN", "bR", "bQ", "bK"]
+
+_PIECE_VALUES = {
+                "wp": 100, "wN": 320, "wR": 480, "wQ": 950, "wK": 20000,
+                "bp": 100, "bN": 320, "bR": 480, "bQ": 950, "bK": 20000, "--": 0
+}
+
+_PST_PAWN = [     0,   0,   0,   0,   0,   0,
+                 10,  15,  20,  20,  15,  10,
+                 20,  20,  30,  30,  20,  20,
+                 30,  30,  50,  50,  30,  30,
+                 40,  50,  60,  60,  50,  40,
+                 80,  80,  80,  80,  80,  80]
+
+_PST_KNIGHT = [ -15, -10,  -5,  -5, -10, -15,
+                -10,   0,  10,  10,   0, -10,
+                  0,   5,  20,  20,   5,   0,
+                  0,   5,  15,  15,   5,   0,
+                -10,   0,  10,  10,   0, -10,
+                -15, -10,  -5,  -5, -10, -15]
 
 def evaluate_board(gs):
     """
@@ -10,10 +28,37 @@ def evaluate_board(gs):
     :returns:   evaluated score of board
     ---------------------------------------------------------------------------
     actions:
-    evaluate a score for the current positions of the pieces on the chess board
+    evaluates a score for the current positions of the pieces on the chess board
+    using Position-Score-Tables for Knights and Pawns
     """
-    score = 111     # dummy value
+    score = 0
+    for position, piece in enumerate(gs.board):
+        if piece == '--':
+            continue
+        score += _PIECE_VALUES[piece]
+        white_turn = True if piece[0] == 'w' else False
+
+        if piece[1] == 'N':
+            if white_turn:
+                score += _PST_KNIGHT[position]
+            else:
+                score -= _PST_KNIGHT[35 - position]
+        elif piece[1] == 'p':
+            if white_turn:
+                score += _PST_PAWN[position]
+            else:
+                score -= _PST_PAWN[35 - position]
     return score
+
+def order_moves(gs, moves):
+    """
+    :param gs:
+    :param moves:
+    :return:        sorted list of moves, with capture moves at first positions
+    """
+    def capture_moves(move):
+        pass
+    return sorted(moves, key=capture_moves, reverse=True)
 
 def alphabeta(gs, depth, alpha, beta, is_maximizing_player):
     """
@@ -69,8 +114,8 @@ def alphabeta(gs, depth, alpha, beta, is_maximizing_player):
             beta = min(beta, eval_score)
             if beta <= alpha:
                 break  # Alpha-Cutoff
+        print(f'best_move: {best_move}')
         return min_val, best_move
-
 
 class Agent:
     """
@@ -78,9 +123,9 @@ class Agent:
     ---------------------------------------------------------------------------
     ToDo's:
       - (dynamic) material value to be defined - example:
-        Pawn:   100
+        Pawn:   100 (in endgame more, e.g. 200)
         Knight: 320
-        Rook:   500
+        Rook:   480
         Queen:  900
         King:   +inf (in endgame less, e.g. 2000)
       - Piece-Square table to be used for evaluation of a piece's position
