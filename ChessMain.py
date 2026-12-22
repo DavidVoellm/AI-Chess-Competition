@@ -29,6 +29,7 @@ except ImportError:
 from agents.random import MrRandom
 from student_agents.template import Agent as Agent1
 from student_agents.template2 import Agent as Agent2
+from student_agents.template3 import Agent as Agent3
 from sys import exit
 from multiprocessing import Process, Queue, freeze_support
 import importlib.util
@@ -112,6 +113,7 @@ def main(args):
     :param args:
     :param agent_file_path2:
     :param agent_file_path1:
+    .param agent_file_path3
 
     """
     num_games = args.num_games - 1
@@ -138,6 +140,8 @@ def main(args):
             agent = Agent1
         elif path_or_name == 'Agent2':
             agent = Agent2
+        elif path_or_name == 'Agent3':
+            agent = Agent3
         else:
             spec = importlib.util.spec_from_file_location("Agent", path_or_name)
             foo = importlib.util.module_from_spec(spec)
@@ -148,7 +152,6 @@ def main(args):
 
     agent1 = return_agent(args.agent1)
     agent2 = return_agent(args.agent2)
-
 
     py.init()
     if args.use_gui:
