@@ -114,7 +114,6 @@ def alphabeta(gs, depth, alpha, beta, is_maximizing_player):
             beta = min(beta, eval_score)
             if beta <= alpha:
                 break  # Alpha-Cutoff
-        print(f'best_move: {best_move}')
         return min_val, best_move
 
 class Agent:
