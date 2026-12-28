@@ -1,5 +1,6 @@
 import random
 from ChessEngine_py import GameState
+import math
 
 PIECE_VALUES = {'R':5, 'N':3, 'B':3, 'Q':8, 'K':20, 'p':1, '-':0}
 PIECE_VALUES = {'R':4, 'N':3, 'B':3, 'Q':6, 'K':20, 'p':1, '-':0} # modified to match field
@@ -38,15 +39,15 @@ class Agent:
 
         """
         # TODO
+        depth = 3
         #self.get_best_move_minimax(gs)
-        self.get_best_move_alphabeta(gs)
+        self.get_best_move_alphabeta(gs, depth)
         #self.update_move(self.get_best_move_minimax(gs), 2, 3)
 
     # Alpha Beta Minimax
-    def get_best_move_minimax(self, gamestate: GameState):
+    def get_best_move_minimax(self, gamestate: GameState, depth = 4):
         """Choose the best column move for the current player using plain minimax."""
         valid_moves = gamestate.getValidMoves()
-        depth = 4
         self.node_counter_minimax = 1
 
         # TODO:
@@ -70,7 +71,7 @@ class Agent:
         self.update_move(best_move, best_score,depth)
         return best_move
 
-    def maximize_minimax(self, gamestate: GameState, depth) -> int:
+    def maximize_minimax(self, gamestate: GameState, depth):
         """Evaluate a MAX node using plain minimax."""
         valid_moves = gamestate.getValidMoves() # this also checks for checkmate (so needs to be first)
         # TODO: update node counter
@@ -90,9 +91,9 @@ class Agent:
             self.simulate_move(gamestate,move)
             max_eval = max(max_eval, self.minimize_minimax(gamestate, depth-1)) # For now it is ignored which action had the good result
             gamestate.undoMove()
-        return int(max_eval)
+        return max_eval
 
-    def minimize_minimax(self, gamestate: GameState, depth) -> int:
+    def minimize_minimax(self, gamestate: GameState, depth):
         """Evaluate a MIN node using plain minimax."""
         valid_moves = gamestate.getValidMoves() # this also checks for checkmate (so needs to be first)
         # TODO: update node counter
@@ -115,13 +116,12 @@ class Agent:
             self.simulate_move(gamestate,move)
             min_eval = min(min_eval, self.maximize_minimax(gamestate, depth-1)) # For now it is ignored which action had the good result
             gamestate.undoMove()
-        return int(min_eval)
+        return min_eval
     
-    def get_best_move_alphabeta(self, gamestate: GameState):
+    def get_best_move_alphabeta(self, gamestate: GameState, depth = 3):
         """Choose the best column move for the current player using alpha-beta pruning."""
         self.node_counter_alpha_beta = 1
         valid_moves = gamestate.getValidMoves()
-        depth = 4
         # TODO:
         # - Initialize best_score to -inf and best_move to valid_moves[0].
         # - Loop over valid_moves and simulate each move for self.player via self.simulate_move(...).
@@ -163,10 +163,10 @@ class Agent:
             max_eval = max(max_eval, self.minimize_alphabeta(gamestate, depth-1, alpha, beta)) # For now it is ignored which action had the good result
             if max_eval >= beta: 
                 gamestate.undoMove()
-                return int(max_eval)
+                return max_eval
             alpha = max(alpha, max_eval)
             gamestate.undoMove()
-        return int(max_eval)
+        return max_eval
 
     def minimize_alphabeta(self, gamestate: GameState, depth, alpha, beta):
         """Evaluate a MIN node with alpha-beta pruning."""
@@ -174,9 +174,9 @@ class Agent:
         # TODO: update node counter
         self.node_counter_alpha_beta +=1
         if gamestate.checkMate:
-            return self.evaluate_board(gamestate, "max") # return max(1, depth) * self.evaluate_board(gamestate)
+            return self.evaluate_board(gamestate, "min") # return max(1, depth) * self.evaluate_board(gamestate)
         if depth == 0 or gamestate.draw or gamestate.staleMate:
-            return self.evaluate_board(gamestate, "max")
+            return self.evaluate_board(gamestate, "min")
 
         # TODO:
         # - Set min_eval to +inf and iterate over self.get_valid_moves(gamestate).
@@ -190,14 +190,14 @@ class Agent:
             min_eval = min(min_eval, self.maximize_alphabeta(gamestate, depth-1, alpha, beta)) # For now it is ignored which action had the good result
             if min_eval <= alpha: 
                 gamestate.undoMove()
-                return int(min_eval)
+                return min_eval
             beta = min(beta, min_eval)
             gamestate.undoMove()
         try:
-            min_eval = int(min_eval)
+            min_eval = min_eval
         except Exception:
             print(min_eval, valid_moves, alpha, beta)
-        return int(min_eval)
+        return min_eval
 
     def simulate_move(self, gamestate: GameState, move):
         """Return a new ConnectFour instance with a piece dropped into column."""
@@ -219,43 +219,42 @@ class Agent:
             score = 0
         score = 0
         score += (-1 if player=="min" else 1) * self.evalute_by_piece_type(gamestate)
+        #score += 0.1*(-1 if player=="min" else 1) * self.evalute_by_piece_attacks(gamestate)
+        score += 0.1*(-1 if player=="min" else 1) * self.evalute_by_piece_centeredness(gamestate)
         return score
-        center_array = [gamestate.board[r][gamestate.columns // 2] for r in range(gamestate.rows)]
-        score += center_array.count(self.player) * 3
 
-        for r in range(gamestate.rows):
-            row_array = [gamestate.board[r][c] for c in range(gamestate.columns)]
-            for c in range(gamestate.columns - 3):
-                score += self.evaluate_window(row_array[c : c + 4])
-
-        for c in range(gamestate.columns):
-            col_array = [gamestate.board[r][c] for r in range(gamestate.rows)]
-            for r in range(gamestate.rows - 3):
-                score += self.evaluate_window(col_array[r : r + 4])
-
-        for r in range(gamestate.rows - 3):
-            for c in range(gamestate.columns - 3):
-                score += self.evaluate_window(
-                    [gamestate.board[r + i][c + i] for i in range(4)]
-                )
-
-        for r in range(3, gamestate.rows):
-            for c in range(gamestate.columns - 3):
-                score += self.evaluate_window(
-                    [gamestate.board[r - i][c + i] for i in range(4)]
-                )
-
-        return score
     def evalute_by_piece_type(self, gamestate: GameState):
-        
-        score = 0
-        for field in gamestate.board:
-            color = (2*int(field[0] == "w")-1) # 1 for white -1 for black # - will be counted as black but multiplied by 0 by PIECE_VALUES
-            piece = field[1]
-            value = color * PIECE_VALUES[piece]
-            score += value
-        if not gamestate.whiteToMove: score *= -1 
-        return score
+            score = 0
+            for field in gamestate.board:
+                color = (2*int(field[0] == "w")-1) # 1 for white -1 for black # - will be counted as black but multiplied by 0 by PIECE_VALUES
+                piece = field[1]
+                value = color * PIECE_VALUES[piece]
+                score += value
+            if not gamestate.whiteToMove: score *= -1 
+            return score
+    def evalute_by_piece_attacks(self, gamestate: GameState):
+            score = 0
+            for field in gamestate.board:
+                color = (2*int(field[0] == "w")-1) # 1 for white -1 for black # - will be counted as black but multiplied by 0 by PIECE_VALUES
+                piece = field[1]
+                value = color * PIECE_VALUES[piece]
+                score += value
+            if not gamestate.whiteToMove: score *= -1 
+            return score
+    def evalute_by_piece_centeredness(self, gamestate: GameState):
+            score = 0
+            for i in range (len(gamestate.board)):
+                field = gamestate.board[i]
+                if field == "-":continue
+                color = (2*int(field[0] == "w")-1) # 1 for white -1 for black # - will be counted as black but multiplied by 0 by PIECE_VALUES
+                pos_x, pos_y = i%6, int(i/6)
+                #pos_value = 2.5 + min(-abs(2.5 - pos_x), -abs(2.5 - pos_y))
+                pos_value = 3.5 - math.dist((2.5,2.5),(pos_x, pos_y))
+
+                value = color * pos_value
+                score += value
+            if not gamestate.whiteToMove: score *= -1 
+            return score
 
 
     def evaluate_window(self, window):
