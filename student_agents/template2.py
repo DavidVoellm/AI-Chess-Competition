@@ -1,5 +1,8 @@
 import random
+from ChessEngine_py import GameState
 
+PIECE_VALUES = {'R':5, 'N':3, 'B':3, 'Q':8, 'K':20, 'p':1, '-':0}
+PIECE_VALUES = {'R':4, 'N':3, 'B':3, 'Q':6, 'K':20, 'p':1, '-':0} # modified to match field
 
 class Agent:
     def __init__(self):
@@ -23,7 +26,7 @@ class Agent:
     def clear_queue(self, outer_queue):
         self.move_queue = outer_queue
 
-    def findBestMove(self, gs):
+    def findBestMove(self, gs: GameState):
         """
         Parameters
         ----------
@@ -35,3 +38,239 @@ class Agent:
 
         """
         # TODO
+        #self.get_best_move_minimax(gs)
+        self.get_best_move_alphabeta(gs)
+        #self.update_move(self.get_best_move_minimax(gs), 2, 3)
+
+    # Alpha Beta Minimax
+    def get_best_move_minimax(self, gamestate: GameState):
+        """Choose the best column move for the current player using plain minimax."""
+        valid_moves = gamestate.getValidMoves()
+        depth = 4
+        self.node_counter_minimax = 1
+
+        # TODO:
+        # - Initialize best_score to -inf and best_move to valid_moves[0].
+        # - Loop over valid_moves and simulate each move for self.player via self.simulate_move(...).
+        # - Call self.minimize_minimax(new_game, self.depth - 1).
+        # - Update best_score and best_move whenever a higher score is found, then return best_move.
+        # - Print self.node_counter_minimax before returning best_move.
+
+        best_score = - float('inf') # score is the min_value
+        best_move = valid_moves[0] # # len must be >0 (or it would be checkmate/draw)
+        for move in valid_moves:
+            self.simulate_move(gamestate, move)
+            score = self.minimize_minimax(gamestate, depth-1)
+            if score>best_score:
+                best_score = score
+                best_move = move
+            
+            gamestate.undoMove()
+        print("node_counter_minimax", self.node_counter_minimax)
+        self.update_move(best_move, best_score,depth)
+        return best_move
+
+    def maximize_minimax(self, gamestate: GameState, depth) -> int:
+        """Evaluate a MAX node using plain minimax."""
+        valid_moves = gamestate.getValidMoves() # this also checks for checkmate (so needs to be first)
+        # TODO: update node counter
+        self.node_counter_minimax +=1
+        if gamestate.checkMate:
+            return self.evaluate_board(gamestate, "max") # return max(1, depth) * self.evaluate_board(gamestate)
+        if depth == 0 or gamestate.draw or gamestate.staleMate:
+            return self.evaluate_board(gamestate, "max")
+
+        # TODO:
+        # - Set max_eval to -inf and iterate over self.get_valid_moves(gamestate).
+        # - Simulate self.player's move with self.simulate_move(...) and call self.minimize_minimax(...).
+        # - Update max_eval with the maximum value found and return max_eval.
+        max_eval = - float("inf")
+        
+        for move in valid_moves: # len cant be 0 then it would be draw or checkmate
+            self.simulate_move(gamestate,move)
+            max_eval = max(max_eval, self.minimize_minimax(gamestate, depth-1)) # For now it is ignored which action had the good result
+            gamestate.undoMove()
+        return int(max_eval)
+
+    def minimize_minimax(self, gamestate: GameState, depth) -> int:
+        """Evaluate a MIN node using plain minimax."""
+        valid_moves = gamestate.getValidMoves() # this also checks for checkmate (so needs to be first)
+        # TODO: update node counter
+        self.node_counter_minimax +=1
+        if gamestate.checkMate:
+            print("checkmate: ",self.evaluate_board(gamestate, "min"))
+            return self.evaluate_board(gamestate, "min") # return max(1, depth) * self.evaluate_board(gamestate)
+        if depth == 0 or gamestate.draw or gamestate.staleMate:
+            return self.evaluate_board(gamestate, "min")
+
+        # TODO:
+        # - Set min_eval to +inf and iterate over self.get_valid_moves(gamestate).
+        # - Simulate self.opponent's move with self.simulate_move(...) and call self.maximize_minimax(...).
+        # - Update min_eval with the minimum value found and return min_eval.
+        pass
+        min_eval = + float("inf")
+        if len(valid_moves) == 0: 
+            min_eval = 0 
+        for move in valid_moves: # len cant be 0 then it would be draw or checkmate
+            self.simulate_move(gamestate,move)
+            min_eval = min(min_eval, self.maximize_minimax(gamestate, depth-1)) # For now it is ignored which action had the good result
+            gamestate.undoMove()
+        return int(min_eval)
+    
+    def get_best_move_alphabeta(self, gamestate: GameState):
+        """Choose the best column move for the current player using alpha-beta pruning."""
+        self.node_counter_alpha_beta = 1
+        valid_moves = gamestate.getValidMoves()
+        depth = 4
+        # TODO:
+        # - Initialize best_score to -inf and best_move to valid_moves[0].
+        # - Loop over valid_moves and simulate each move for self.player via self.simulate_move(...).
+        # - Call self.minimize_alphabeta(new_gamestate, self.depth - 1, float('-inf'), float('inf')).
+        # - Update best_score and best_move whenever a higher score is found, then return best_move.
+        # - Print self.node_counter_alpha_beta before returning best_move
+        best_score = - float('inf') # score is the min_value
+        best_move = valid_moves[0] # # len must be >0 (or it would be checkmate/draw)
+        for move in valid_moves:
+            self.simulate_move(gamestate, move)
+            score = self.minimize_alphabeta(gamestate, depth-1,float('-inf'), float('inf'))
+            if score>best_score:
+                best_score = score
+                best_move = move
+            gamestate.undoMove()
+        print("node_counter_alpha_beta", self.node_counter_alpha_beta)
+        self.update_move(best_move, best_score,depth)
+        return best_move
+
+    def maximize_alphabeta(self, gamestate: GameState, depth, alpha, beta):
+        """Evaluate a MAX node with alpha-beta pruning."""
+        valid_moves = gamestate.getValidMoves() # this also checks for checkmate (so needs to be first)
+        # TODO: update node counter
+        self.node_counter_alpha_beta +=1
+        if gamestate.checkMate:
+            return self.evaluate_board(gamestate, "max") # return max(1, depth) * self.evaluate_board(gamestate)
+        if depth == 0 or gamestate.draw or gamestate.staleMate:
+            return self.evaluate_board(gamestate, "max")
+
+        # TODO:
+        # - Set max_eval to -inf and iterate over self.get_valid_moves(gamestate).
+        # - Simulate self.player's move with self.simulate_move(...) and call self.minimize_alphabeta(...).
+        # - Update max_eval and alpha.
+        # - Break (prune) if beta <= alpha, then return max_eval.
+        max_eval = - float("inf")
+        
+        for move in valid_moves: # len cant be 0 then it would be draw or checkmate
+            self.simulate_move(gamestate,move)
+            max_eval = max(max_eval, self.minimize_alphabeta(gamestate, depth-1, alpha, beta)) # For now it is ignored which action had the good result
+            if max_eval >= beta: 
+                gamestate.undoMove()
+                return int(max_eval)
+            alpha = max(alpha, max_eval)
+            gamestate.undoMove()
+        return int(max_eval)
+
+    def minimize_alphabeta(self, gamestate: GameState, depth, alpha, beta):
+        """Evaluate a MIN node with alpha-beta pruning."""
+        valid_moves = gamestate.getValidMoves() # this also checks for checkmate (so needs to be first)
+        # TODO: update node counter
+        self.node_counter_alpha_beta +=1
+        if gamestate.checkMate:
+            return self.evaluate_board(gamestate, "max") # return max(1, depth) * self.evaluate_board(gamestate)
+        if depth == 0 or gamestate.draw or gamestate.staleMate:
+            return self.evaluate_board(gamestate, "max")
+
+        # TODO:
+        # - Set min_eval to +inf and iterate over self.get_valid_moves(gamestate).
+        # - Simulate self.opponent's move with self.simulate_move(...) and call self.maximize_alphabeta(...).
+        # - Update min_eval and beta.
+        # - Break (prune) if beta <= alpha, then return min_eval.
+        min_eval = float("inf")
+        
+        for move in valid_moves: # len cant be 0 then it would be draw or checkmate
+            self.simulate_move(gamestate,move)
+            min_eval = min(min_eval, self.maximize_alphabeta(gamestate, depth-1, alpha, beta)) # For now it is ignored which action had the good result
+            if min_eval <= alpha: 
+                gamestate.undoMove()
+                return int(min_eval)
+            beta = min(beta, min_eval)
+            gamestate.undoMove()
+        try:
+            min_eval = int(min_eval)
+        except Exception:
+            print(min_eval, valid_moves, alpha, beta)
+        return int(min_eval)
+
+    def simulate_move(self, gamestate: GameState, move):
+        """Return a new ConnectFour instance with a piece dropped into column."""
+        #new_gamestate = GameState()
+        gamestate.makeMove(move)
+        #new_gamestate.board = [row[:] for row in gamestate.board]
+        #new_gamestate.makeMove(move)
+        
+        return gamestate
+
+    def evaluate_board(self, gamestate: GameState, player):
+        """Score the board heuristically from self.player's point of view."""
+        if gamestate.checkMate:
+            if player == "min":
+                return int(1e6)
+            if player == "max":
+                return -int(1e6)
+        if gamestate.draw:
+            score = 0
+        score = 0
+        score += (-1 if player=="min" else 1) * self.evalute_by_piece_type(gamestate)
+        return score
+        center_array = [gamestate.board[r][gamestate.columns // 2] for r in range(gamestate.rows)]
+        score += center_array.count(self.player) * 3
+
+        for r in range(gamestate.rows):
+            row_array = [gamestate.board[r][c] for c in range(gamestate.columns)]
+            for c in range(gamestate.columns - 3):
+                score += self.evaluate_window(row_array[c : c + 4])
+
+        for c in range(gamestate.columns):
+            col_array = [gamestate.board[r][c] for r in range(gamestate.rows)]
+            for r in range(gamestate.rows - 3):
+                score += self.evaluate_window(col_array[r : r + 4])
+
+        for r in range(gamestate.rows - 3):
+            for c in range(gamestate.columns - 3):
+                score += self.evaluate_window(
+                    [gamestate.board[r + i][c + i] for i in range(4)]
+                )
+
+        for r in range(3, gamestate.rows):
+            for c in range(gamestate.columns - 3):
+                score += self.evaluate_window(
+                    [gamestate.board[r - i][c + i] for i in range(4)]
+                )
+
+        return score
+    def evalute_by_piece_type(self, gamestate: GameState):
+        
+        score = 0
+        for field in gamestate.board:
+            color = (2*int(field[0] == "w")-1) # 1 for white -1 for black # - will be counted as black but multiplied by 0 by PIECE_VALUES
+            piece = field[1]
+            value = color * PIECE_VALUES[piece]
+            score += value
+        if not gamestate.whiteToMove: score *= -1 
+        return score
+
+
+    def evaluate_window(self, window):
+        """Evaluate a 4-slot line segment."""
+        score = 0
+        opp_player = "O" if self.player == "X" else "X"
+
+        if window.count(self.player) == 4:
+            score += 100
+        elif window.count(self.player) == 3 and window.count(" ") == 1:
+            score += 5
+        elif window.count(self.player) == 2 and window.count(" ") == 2:
+            score += 2
+
+        if window.count(opp_player) == 3 and window.count(" ") == 1:
+            score -= 4
+
+        return score
