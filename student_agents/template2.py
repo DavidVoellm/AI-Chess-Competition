@@ -38,6 +38,7 @@ class Agent:
         none
 
         """
+        print("score in beginning: ", self.evaluate_board(gs, "max"))
         # TODO
         depth = 3
         #self.get_best_move_minimax(gs)
@@ -208,7 +209,7 @@ class Agent:
         
         return gamestate
 
-    def evaluate_board(self, gamestate: GameState, player):
+    def evaluate_board(self, gamestate: GameState, player, centeredness:float = 0.3):
         """Score the board heuristically from self.player's point of view."""
         if gamestate.checkMate:
             if player == "min":
@@ -220,7 +221,7 @@ class Agent:
         score = 0
         score += (-1 if player=="min" else 1) * self.evalute_by_piece_type(gamestate)
         #score += 0.1*(-1 if player=="min" else 1) * self.evalute_by_piece_attacks(gamestate)
-        score += 0.1*(-1 if player=="min" else 1) * self.evalute_by_piece_centeredness(gamestate)
+        score += centeredness*(-1 if player=="min" else 1) * self.evalute_by_piece_centeredness(gamestate)
         return score
 
     def evalute_by_piece_type(self, gamestate: GameState):
@@ -245,11 +246,11 @@ class Agent:
             score = 0
             for i in range (len(gamestate.board)):
                 field = gamestate.board[i]
-                if field == "-":continue
+                if field == "--":continue
                 color = (2*int(field[0] == "w")-1) # 1 for white -1 for black # - will be counted as black but multiplied by 0 by PIECE_VALUES
                 pos_x, pos_y = i%6, int(i/6)
                 #pos_value = 2.5 + min(-abs(2.5 - pos_x), -abs(2.5 - pos_y))
-                pos_value = 3.5 - math.dist((2.5,2.5),(pos_x, pos_y))
+                pos_value = round(3.5 - math.dist((2.5,2.5),(pos_x, pos_y)),3)
 
                 value = color * pos_value
                 score += value
