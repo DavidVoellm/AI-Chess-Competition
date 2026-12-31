@@ -41,8 +41,9 @@ class Agent:
         print("score in beginning: ", self.evaluate_board(gs, "max"))
         # TODO
         depth = 3
+        centeredness = 100
         #self.get_best_move_minimax(gs)
-        self.get_best_move_alphabeta(gs, depth)
+        self.get_best_move_alphabeta(gs, depth, centeredness)
         #self.update_move(self.get_best_move_minimax(gs), 2, 3)
 
     # Alpha Beta Minimax
@@ -119,7 +120,7 @@ class Agent:
             gamestate.undoMove()
         return min_eval
     
-    def get_best_move_alphabeta(self, gamestate: GameState, depth = 3):
+    def get_best_move_alphabeta(self, gamestate: GameState, depth = 3, centeredness = 0.3):
         """Choose the best column move for the current player using alpha-beta pruning."""
         self.node_counter_alpha_beta = 1
         valid_moves = gamestate.getValidMoves()
@@ -133,7 +134,7 @@ class Agent:
         best_move = valid_moves[0] # # len must be >0 (or it would be checkmate/draw)
         for move in valid_moves:
             self.simulate_move(gamestate, move)
-            score = self.minimize_alphabeta(gamestate, depth-1,float('-inf'), float('inf'))
+            score = self.minimize_alphabeta(gamestate, depth-1,float('-inf'), float('inf'), centeredness)
             if score>best_score:
                 best_score = score
                 best_move = move
@@ -142,15 +143,15 @@ class Agent:
         self.update_move(best_move, best_score,depth)
         return best_move
 
-    def maximize_alphabeta(self, gamestate: GameState, depth, alpha, beta):
+    def maximize_alphabeta(self, gamestate: GameState, depth, alpha, beta, centeredness):
         """Evaluate a MAX node with alpha-beta pruning."""
         valid_moves = gamestate.getValidMoves() # this also checks for checkmate (so needs to be first)
         # TODO: update node counter
         self.node_counter_alpha_beta +=1
         if gamestate.checkMate:
-            return self.evaluate_board(gamestate, "max") # return max(1, depth) * self.evaluate_board(gamestate)
+            return self.evaluate_board(gamestate, "max", centeredness) # return max(1, depth) * self.evaluate_board(gamestate)
         if depth == 0 or gamestate.draw or gamestate.staleMate:
-            return self.evaluate_board(gamestate, "max")
+            return self.evaluate_board(gamestate, "max", centeredness)
 
         # TODO:
         # - Set max_eval to -inf and iterate over self.get_valid_moves(gamestate).
@@ -161,7 +162,7 @@ class Agent:
         
         for move in valid_moves: # len cant be 0 then it would be draw or checkmate
             self.simulate_move(gamestate,move)
-            max_eval = max(max_eval, self.minimize_alphabeta(gamestate, depth-1, alpha, beta)) # For now it is ignored which action had the good result
+            max_eval = max(max_eval, self.minimize_alphabeta(gamestate, depth-1, alpha, beta, centeredness)) # For now it is ignored which action had the good result
             if max_eval >= beta: 
                 gamestate.undoMove()
                 return max_eval
@@ -169,15 +170,15 @@ class Agent:
             gamestate.undoMove()
         return max_eval
 
-    def minimize_alphabeta(self, gamestate: GameState, depth, alpha, beta):
+    def minimize_alphabeta(self, gamestate: GameState, depth, alpha, beta, centeredness):
         """Evaluate a MIN node with alpha-beta pruning."""
         valid_moves = gamestate.getValidMoves() # this also checks for checkmate (so needs to be first)
         # TODO: update node counter
         self.node_counter_alpha_beta +=1
         if gamestate.checkMate:
-            return self.evaluate_board(gamestate, "min") # return max(1, depth) * self.evaluate_board(gamestate)
+            return self.evaluate_board(gamestate, "min", centeredness) # return max(1, depth) * self.evaluate_board(gamestate)
         if depth == 0 or gamestate.draw or gamestate.staleMate:
-            return self.evaluate_board(gamestate, "min")
+            return self.evaluate_board(gamestate, "min", centeredness)
 
         # TODO:
         # - Set min_eval to +inf and iterate over self.get_valid_moves(gamestate).
@@ -188,7 +189,7 @@ class Agent:
         
         for move in valid_moves: # len cant be 0 then it would be draw or checkmate
             self.simulate_move(gamestate,move)
-            min_eval = min(min_eval, self.maximize_alphabeta(gamestate, depth-1, alpha, beta)) # For now it is ignored which action had the good result
+            min_eval = min(min_eval, self.maximize_alphabeta(gamestate, depth-1, alpha, beta, centeredness)) # For now it is ignored which action had the good result
             if min_eval <= alpha: 
                 gamestate.undoMove()
                 return min_eval
